@@ -23,8 +23,7 @@ code \
 --install-extension tamasfe.even-better-toml \                        # Even Better TOML                    TOML支持
 --install-extension redis.redis-for-vscode \                          # Redis for VS Code                   Redis
 --install-extension myriad-dreamin.tinymist \                         # Tinymist Typst                      Typst支持
---install-extension tomoki1207.pdf \                                  # vscode-pdf                          PDF支持
-# --install-extension james-yu.latex-workshop \                       # LaTeX Workshop                      LaTeX(包含PDF支持)
+# --install-extension james-yu.latex-workshop \                       # LaTeX Workshop                      LaTeX
 
 # 笔记, 图表
 --install-extension shd101wyy.markdown-preview-enhanced \             # Markdown Preview Enhanced           Markdown功能集成
@@ -66,25 +65,7 @@ code \
 
 # 配置
 
-使用`settings.json`和`keybindings.json`
-
-Windows 环境要在 `settings.json` 修改下面的配置, 另外执行 Markdown Preview Enhanced: Customize CSS(Global) 复制粘贴样式
-
-```json
-{
-  // Terminal
-  "terminal.integrated.profiles.windows": {
-    "Bash(UCRT64)": {
-      "path": "cmd.exe",
-      "args": [ "/k", "C:\\msys64\\msys2_shell.cmd -defterm -here -no-start -ucrt64 -shell bash -l -i" ],
-      "icon": "terminal-bash"
-    },
-    "Git Bash": null
-  },
-  "markdown-preview-enhanced.plantumlJarPath": "D:/Program Files/tools/plantuml.jar",
-  "markdown-preview-enhanced.chromePath": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-}
-```
+基础配置 `settings.json` 和 `keybindings.json`, Windows 额外合并 `settings-windows.json`
 
 可选配置: LaTeX Workshop 配置
 

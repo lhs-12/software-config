@@ -1,0 +1,12 @@
+{
+  "terminal.integrated.profiles.windows": {
+    "Bash(UCRT64)": {
+      "path": "cmd.exe",
+      "args": [ "/k", "C:\\msys64\\msys2_shell.cmd -defterm -here -no-start -ucrt64 -shell bash -l -i" ],
+      "icon": "terminal-bash"
+    },
+    "Git Bash": null,
+  },
+  "markdown-preview-enhanced.plantumlJarPath": "D:/Program Files/tools/plantuml.jar",
+  "markdown-preview-enhanced.chromePath": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+}

@@ -107,7 +107,7 @@ pacman -Syu --noconfirm
 pacman -S --needed --noconfirm --disable-download-timeout base-devel mingw-w64-ucrt-x86_64-toolchain 2>&1 | sed '/warning:.*is up to date -- skipping/d'
 pacman -S --needed --noconfirm mingw-w64-ucrt-x86_64-ca-certificates && update-ca-trust
 pacman -S --needed --noconfirm --disable-download-timeout \
-  stow fish tmux zip unzip \
+  fish tmux zip unzip \
   mingw-w64-ucrt-x86_64-{neovim,tree-sitter,lsd,bat,zoxide,dust,tldr,oh-my-posh,fastfetch} \
   mingw-w64-ucrt-x86_64-{yazi,ffmpeg,jq,imagemagick,poppler,mediainfo,mdbook} \
   mingw-w64-ucrt-x86_64-{fzf,fd,ripgrep,delta} \
@@ -192,9 +192,9 @@ GITHUB_TOKEN=$($GH_CALL auth token)
 export GITHUB_TOKEN
 
 # Mise 配置
-safe_ln "$BASE_DIR/MSYS2/Mise/.config/mise" "$HOME/.config/mise"
+safe_ln "$BASE_DIR/Mise/.config/mise" "$HOME/.config/mise"
 # Aube 配置
-safe_ln "$BASE_DIR/MSYS2/Mise/.config/aube" "$HOME/.config/aube"
+safe_ln "$BASE_DIR/Mise/.config/aube" "$HOME/.config/aube"
 # 根据 Mise 配置文件安装工具
 mise upgrade
 

@@ -1,0 +1,74 @@
+[settings]
+dotfiles.windows_symlinks = true # 使用符号链接, 需开启开发者模式
+dotfiles.root = "~/software-config/dotfiles"
+# 待 Windows 迁移后启用. 迁移后 ~/.config/mise 由 mise bootstrap --config-dir 建原生符号链接 (同 Unix), 届时验证:
+#   mise settings get dotfiles.root 应输出仓库真实路径 (关注 Windows 盘符路径格式)
+# dotfiles.root = "{{ config_source | canonicalize | dirname | dirname | dirname | dirname | dirname }}"
+
+[dotfile_groups.Pictures]
+exclude = ["/*"]
+[dotfile_groups.Pictures.entries]
+"~/Pictures/Camera Roll" = { source = "Pictures/Wallpapers", mode = "copy" }
+
+[dotfile_groups.Rime-Ice.entries]
+"~/AppData/Roaming/Rime" = { source = ".local/share/fcitx5/rime", mode = "symlink-each" }
+
+[dotfile_groups.WezTerm.entries]
+"~/.wezterm.lua" = { mode = "symlink" }
+
+[dotfile_groups.MSYS2-Bash]
+root = "MSYS2/Bash"
+[dotfile_groups.MSYS2-Bash.entries]
+"~/.profile" = { mode = "symlink" }
+"~/.bash_profile" = { mode = "symlink" }
+"~/.bashrc" = { mode = "symlink" }
+
+[dotfile_groups.MSYS2-Fish]
+root = "MSYS2/Fish"
+[dotfile_groups.MSYS2-Fish.entries]
+"~/.config/fish" = { mode = "symlink" }
+
+[dotfile_groups.PowerShell5]
+root = "MSYS2/PowerShell5"
+[dotfile_groups.PowerShell5.entries]
+"~/Documents/WindowsPowerShell" = { source = "WindowsPowerShell", mode = "symlink" }
+
+[dotfile_groups.PWSH]
+root = "MSYS2/PWSH"
+[dotfile_groups.PWSH.entries]
+"~/Documents/PowerShell" = { source = "PowerShell", mode = "symlink" }
+
+[dotfile_groups.OhMyPosh.entries]
+"~/.om-posh.json" = { mode = "symlink" }
+
+[dotfile_groups.FastFetch.entries]
+"~/.config/fastfetch" = { mode = "symlink" }
+
+[dotfile_groups.Yazi.entries]
+"~/AppData/Roaming/yazi/config" = { source = ".config/yazi", mode = "symlink" }
+
+[dotfile_groups.LazyVim.entries]
+"~/AppData/Local/nvim" = { source = ".config/nvim", mode = "symlink" }
+
+[dotfile_groups.VSCode]
+root = "VSCode/.config"
+[dotfile_groups.VSCode.entries]
+"~/AppData/Roaming/Code/User/settings.json/windows" = { source = "Code/User/settings-windows.json", merge = true, format = "jsonc" }
+"~/AppData/Roaming/Code/User/settings.json/shared" = { source = "Code/User/settings.json", merge = true, format = "jsonc" }
+"~/AppData/Roaming/Code/User/keybindings.json" = { source = "Code/User/keybindings.json", mode = "symlink" }
+"~/.crossnote" = { source = "crossnote", mode = "symlink" }
+
+[dotfile_groups.Jetbrains]
+exclude = ["/*"]
+[dotfile_groups.Jetbrains.entries]
+"~/.ideavimrc" = { mode = "symlink" }
+
+[dotfile_groups.Mise.entries]
+"~/.config/mise" = { mode = "symlink" }
+"~/.config/aube" = { mode = "symlink" }
+
+[dotfile_groups.Ruff.entries]
+"~/AppData/Roaming/ruff" = { source = ".config/ruff", mode = "symlink" }
+
+[dotfile_groups.Herdr.entries]
+"~/AppData/Roaming/herdr/config.toml" = { source = ".config/herdr/config.toml", mode = "symlink" }

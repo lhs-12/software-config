@@ -1,0 +1,104 @@
+[settings]
+dotfiles.root = "{{ config_source | canonicalize | dirname | dirname | dirname | dirname | dirname }}"
+
+[dotfile_groups.Pictures.entries]
+"~/Pictures/Icons"      = { mode = "symlink" }
+"~/Pictures/Wallpapers" = { mode = "symlink" }
+
+[dotfile_groups.FontConfig.entries]
+"~/.config/fontconfig" = { mode = "symlink" }
+
+[dotfile_groups.Fcitx5.entries]
+"~/.config/fcitx5"             = { mode = "symlink" }
+"~/.local/share/fcitx5/themes" = { mode = "symlink" }
+
+[dotfile_groups.Rime-Ice.entries]
+"~/.local/share/fcitx5/rime" = { mode = "symlink-each" }
+
+[dotfile_groups.Flameshot.entries]
+"~/.config/flameshot" = { mode = "symlink" }
+
+[dotfile_groups.MPV.entries]
+"~/.config/mpv" = { mode = "symlink" }
+
+[dotfile_groups.WPS.entries]
+"~/.config/wps" = { mode = "symlink" }
+"~/.local/share/applications" = { mode = "symlink-each" }
+
+[dotfile_groups.MyScripts.entries]
+"~/.local/bin"                = { mode = "symlink-each" }
+"~/.local/share/applications" = { mode = "symlink-each" }
+"~/.config/systemd/user"      = { mode = "symlink-each" }
+"~/.config/autostart"         = { mode = "symlink-each" }
+
+[dotfile_groups.Xremap.entries]
+"~/.config/xremap"       = { mode = "symlink" }
+"~/.config/systemd/user" = { mode = "symlink-each" }
+"~/.config/autostart"    = { mode = "symlink-each" }
+
+[dotfile_groups.Ydotool]
+
+[dotfile_groups.WezTerm.entries]
+"~/.wezterm.lua" = { mode = "symlink" }
+
+[dotfile_groups.Kitty.entries]
+"~/.config/kitty"             = { mode = "symlink" }
+"~/.local/share/applications" = { mode = "symlink-each" }
+"~/.config/systemd/user"      = { mode = "symlink-each" }
+"~/.config/autostart"         = { mode = "symlink-each" }
+
+[dotfile_groups.Ghostty.entries]
+"~/.config/ghostty" = { mode = "symlink" }
+
+[dotfile_groups.Bash.entries]
+"~/.bash_profile" = { mode = "symlink" }
+"~/.bashrc"       = { mode = "symlink" }
+"~/.config/bash"  = { mode = "symlink" }
+"~/.bash_logout"  = { mode = "symlink" }
+
+[dotfile_groups.Fish.entries]
+"~/.config/fish" = { mode = "symlink" }
+
+[dotfile_groups.OhMyPosh.entries]
+"~/.om-posh.json" = { mode = "symlink" }
+
+[dotfile_groups.FastFetch.entries]
+"~/.config/fastfetch" = { mode = "symlink" }
+
+[dotfile_groups.Yazi.entries]
+"~/.config/yazi" = { mode = "symlink" }
+
+[dotfile_groups.Btop.entries]
+"~/.config/btop" = { mode = "symlink" }
+
+[dotfile_groups.LazyVim.entries]
+"~/.config/nvim" = { mode = "symlink" }
+
+[dotfile_groups.VSCode]
+exclude = ["/*"]
+[dotfile_groups.VSCode.entries]
+"~/.config/Code/User/settings.json"    = { mode = "symlink" }
+"~/.config/Code/User/keybindings.json" = { mode = "symlink" }
+"~/.config/crossnote" = { mode = "symlink" }
+
+[dotfile_groups.Jetbrains]
+exclude = ["/*"]
+[dotfile_groups.Jetbrains.entries]
+"~/.ideavimrc" = { mode = "symlink" }
+
+[dotfile_groups.Zed.entries]
+"~/.config/zed" = { mode = "symlink" }
+
+[dotfile_groups.Mise.entries]
+"~/.config/mise" = { mode = "symlink" }
+"~/.config/aube" = { mode = "symlink" }
+
+[dotfile_groups.Ruff.entries]
+"~/.config/ruff" = { mode = "symlink" }
+
+[dotfile_groups.Herdr.entries]
+"~/.config/herdr/config.toml" = { mode = "symlink" }
+
+[dotfile_groups.Pi.entries]
+"~/.pi/agent/settings.json"    = { mode = "symlink" }
+"~/.pi/agent/keybindings.json" = { mode = "symlink" }
