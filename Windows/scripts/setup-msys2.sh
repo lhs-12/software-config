@@ -1,6 +1,6 @@
 #!/usr/bin/bash
 set -Eeuo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/../.." # repo root (software-config)
 BASE_DIR="$PWD"
 
 # 日志颜色
@@ -37,47 +37,6 @@ if [[ "$dev_mode" != "1" ]]; then
 fi
 export MSYS=winsymlinks:nativestrict
 
-# 幂等复制: 文件内容相同则跳过
-safe_cp() {
-    local src="$1" dst="$2"
-    [[ ! -e "$src" ]] && { echo -e "${R}ERROR:${N} $src does not exist!"; return 1; }
-    if [[ -e "$dst" ]]; then
-        cmp -s "$src" "$dst" && return 0
-        echo -e "${Y}WARN:${N} $dst differs from $src, copy skipped!"
-        return 0
-    fi
-    mkdir -p "$(dirname "$dst")" && cp "$src" "$dst" && echo -e "${G}OK:${N} CP $src -> $dst"
-}
-
-# 符号链接辅助函数. 不用 stow 原因: windows 目录分散不统一 ; --adopt 风险大, 使用更保守策略
-# 单个文件/目录创建符号链接
-safe_ln() {
-    local src="$1" dst="$2"
-    [[ ! -e "$src" ]] && { echo -e "${R}ERROR:${N} $src does not exist!"; return 1; }
-    if [[ -L "$dst" ]]; then
-        local target
-        target="$(readlink "$dst")"
-        [[ "$target" == "$src" ]] && return 0
-        echo -e "${Y}WARN:${N} $dst is a symlink to $target, expected $src. Handle manually and retry!"
-        return 0
-    elif [[ -e "$dst" ]]; then
-        echo -e "${Y}WARN:${N} $dst exists and is not a symlink, skipped. Handle manually and retry!"
-        return 0
-    fi
-    mkdir -p "$(dirname "$dst")"
-    ln -s "$src" "$dst" && echo -e "${G}OK:${N} LINK $src -> $dst"
-}
-# 遍历源目录下每个文件, 单独建立软链接. 适用于目录中存在非托管文件的情况
-safe_ln_each() {
-    local src_dir="$1" dst_dir="$2"
-    [[ ! -d "$src_dir" ]] && { echo -e "${R}ERROR:${N} $src_dir does not exist!"; return 1; }
-    mkdir -p "$dst_dir"
-    find "$src_dir" -type f | while read -r src; do
-        local rel="${src#$src_dir/}"
-        safe_ln "$src" "$dst_dir/$rel" || true
-    done
-}
-
 # ===== 配置参数处理 =====
 # GIT_USERNAME / GIT_EMAIL: 首次运行需在配置区域填写, 重跑时从 git config 回退
 if command -v git &>/dev/null; then
@@ -107,7 +66,7 @@ pacman -Syu --noconfirm
 pacman -S --needed --noconfirm --disable-download-timeout base-devel mingw-w64-ucrt-x86_64-toolchain 2>&1 | sed '/warning:.*is up to date -- skipping/d'
 pacman -S --needed --noconfirm mingw-w64-ucrt-x86_64-ca-certificates && update-ca-trust
 pacman -S --needed --noconfirm --disable-download-timeout \
-  stow fish tmux zip unzip \
+  fish tmux zip unzip \
   mingw-w64-ucrt-x86_64-{neovim,tree-sitter,lsd,bat,zoxide,dust,tldr,oh-my-posh,fastfetch} \
   mingw-w64-ucrt-x86_64-{yazi,ffmpeg,jq,imagemagick,poppler,mediainfo,mdbook} \
   mingw-w64-ucrt-x86_64-{fzf,fd,ripgrep,delta} \
@@ -191,56 +150,29 @@ GITHUB_TOKEN=$($GH_CALL auth token)
 [[ -n "$GITHUB_TOKEN" ]] || { echo -e "${R}Error:${N} failed to get GitHub token from gh." >&2; exit 1; }
 export GITHUB_TOKEN
 
-# Mise 配置
-safe_ln "$BASE_DIR/MSYS2/Mise/.config/mise" "$HOME/.config/mise"
-# Aube 配置
-safe_ln "$BASE_DIR/MSYS2/Mise/.config/aube" "$HOME/.config/aube"
-# 根据 Mise 配置文件安装工具
+# Mise 配置目录链接
+MISE_CFG_DIR="$BASE_DIR/dotfiles/Mise/.config/mise"
+MISE_CFG_LINK="$HOME/.config/mise"
+if [[ -L "$MISE_CFG_LINK" ]]; then
+  if [[ "$(readlink "$MISE_CFG_LINK")" != "$MISE_CFG_DIR" ]]; then
+    echo -e "${R}Error:${N} $MISE_CFG_LINK -> $(readlink "$MISE_CFG_LINK"), expected $MISE_CFG_DIR. Handle manually and retry." >&2
+    exit 1
+  fi
+elif [[ -e "$MISE_CFG_LINK" ]]; then
+  echo -e "${R}Error:${N} $MISE_CFG_LINK exists and is not a symlink. Handle manually and retry." >&2
+  exit 1
+else
+  mkdir -p "$(dirname "$MISE_CFG_LINK")"
+  ln -s "$MISE_CFG_DIR" "$MISE_CFG_LINK"
+fi
+
+# dotfiles 部署
+echo -e "\n\e[36m========== Deploying dotfiles ==========\e[0m"
+mise bootstrap --only dotfiles
+
+# 根据 Mise 配置文件安装/升级工具
+echo -e "\n\e[36m========== mise upgrade ==========\e[0m"
 mise upgrade
-
-# ===== 复制配置文件 =====
-echo -e "\n\e[36m========== Deploying config files ==========\e[0m"
-
-# --- ln -s 配置 ---
-
-# Rime
-safe_ln_each "$BASE_DIR/Rime-Ice/.local/share/fcitx5/rime" "$APPDATA/Rime"
-# 适配 default.custom.yaml 中的 __include: rime_ice_suggestion:/ 引用(AUR 特殊配置)
-# 前提: rime-ice 通过 git clone 安装到 $APPDATA/Rime
-# 处理: 放一个空 patch 文件, 并排除git跟踪
-echo 'patch:' > "$APPDATA/Rime/rime_ice_suggestion.yaml"
-grep -qxF 'rime_ice_suggestion.yaml' "$APPDATA/Rime/.git/info/exclude" 2>/dev/null || echo 'rime_ice_suggestion.yaml' >> "$APPDATA/Rime/.git/info/exclude"
-
-# WezTerm
-safe_ln "$BASE_DIR/WezTerm/.wezterm.lua" "$HOME/.wezterm.lua"
-# Shell: Bash + Fish + PowerShell + Pwsh
-safe_ln_each "$BASE_DIR/MSYS2/Bash" "$HOME"
-safe_ln "$BASE_DIR/MSYS2/Fish/.config/fish" "$HOME/.config/fish"
-safe_ln "$BASE_DIR/MSYS2/PowerShell5/WindowsPowerShell" "$HOME/Documents/WindowsPowerShell"
-safe_ln "$BASE_DIR/MSYS2/Pwsh/PowerShell" "$HOME/Documents/PowerShell"
-# Herdr
-safe_ln "$BASE_DIR/Herdr/.config/herdr/config.toml" "$APPDATA/herdr/config.toml"
-# OhMyPosh
-safe_ln "$BASE_DIR/OhMyPosh/.om-posh.json" "$HOME/.om-posh.json"
-# FastFetch
-safe_ln "$BASE_DIR/FastFetch/.config/fastfetch" "$HOME/.config/fastfetch"
-# Yazi
-safe_ln "$BASE_DIR/Yazi/.config/yazi" "$APPDATA/yazi/config"
-# LazyVim
-safe_ln "$BASE_DIR/LazyVim/.config/nvim" "$LOCALAPPDATA/nvim"
-# Jetbrains
-safe_ln "$BASE_DIR/Jetbrains/.ideavimrc" "$HOME/.ideavimrc"
-# Ruff
-safe_ln "$BASE_DIR/Ruff/.config/ruff" "$APPDATA/ruff"
-
-# --- cp 配置(适用于需要额外修改或不常改动的配置文件) ---
-
-# Pictures
-for f in ./Pictures/Pictures/Wallpapers/*; do safe_cp "$f" "$HOME/Pictures/Camera Roll/$(basename "$f")"; done
-# VSCode
-mkdir -p $APPDATA/Code/User
-safe_cp ./VSCode/.config/Code/User/keybindings.json $APPDATA/Code/User/keybindings.json
-safe_cp ./VSCode/.config/Code/User/settings.json $APPDATA/Code/User/settings.json
 
 echo -e "\nMSYS2 Setup Done."
 exit 0

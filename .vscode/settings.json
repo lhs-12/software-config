@@ -12,6 +12,7 @@
     "**/dotfiles/KDE/.config/{plasma-localerc,kwinrulesrc,kglobalshortcutsrc}": "ini",
     "**/dotfiles/OhMyPosh/.om-posh.json": "jsonc",
     "**/dotfiles/Zed/.config/zed/settings.json": "jsonc",
+    "**/dotfiles/VSCode/.config/Code/User/settings-windows.json": "jsonc",
   },
   "json.schemas": [
     {
@@ -23,7 +24,10 @@
       "url": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json"
     },
     {
-      "fileMatch": ["**/zed/settings.json"],
+      "fileMatch": [
+        "**/zed/settings.json",
+        "**/dotfiles/VSCode/.config/Code/User/settings-windows.json",
+      ],
       "schema": { "allowTrailingCommas": true }
     },
     {

@@ -1,6 +1,6 @@
 #!/bin/bash
 set -Eeuo pipefail
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/../.." # repo root (software-config)
 BASE_DIR="$PWD"
 
 # ===== 配置区域: 开始 =====
@@ -23,7 +23,7 @@ fi
 
 # 检查 Windows 字体文件是否存在
 WINDOWS_FONTS=(
-  "/mnt/c/Windows/Fonts/MiSans VF.ttf"
+  "/mnt/c/Windows/Fonts/MiSansVF.ttf"
   "/mnt/c/Windows/Fonts/MiSans L3.ttf"
   "/mnt/c/Windows/Fonts/MisansTC-Regular.ttf"
   "/mnt/c/Windows/Fonts/LXGWNeoZhiSongScreenFull.ttf"
@@ -69,7 +69,7 @@ sudo pacman -S --needed --noconfirm \
   fastfetch lolcat cmatrix \
   bash-completion fish oh-my-posh perl-image-exiftool \
   openssh wget man-pages man-db less ouch zip unzip 7zip pacman-contrib bind traceroute \
-  stow tmux lsd bat bat-extras zoxide dust yazi tldr btop \
+  tmux lsd bat bat-extras zoxide dust yazi tldr btop \
   neovim fzf fd ripgrep lazygit jq imagemagick resvg poppler mdbook mediainfo \
   ttf-nerd-fonts-symbols{,-mono}
 
@@ -114,21 +114,19 @@ git config --global merge.conflictStyle zdiff3
 # Git Credential Manager: 共用 Windows 侧 MSYS2 安装的 GCM
 git config --global credential.helper "/mnt/c/msys64/ucrt64/libexec/git-core/git-credential-manager.exe"
 
-# stow dotfiles
-echo "=== stow dotfiles ==="
-bash setup-dotfiles.sh dotfiles-wsl-arch.conf --auto
-# stow --adopt 会把系统文件拉取回 dotfiles, 需要回滚
-git restore .
+echo "=== 安装 Mise ==="
+curl https://mise.run | sh
+
+echo "=== 部署 dotfiles ==="
+MISE_CONFIG_DIR="$BASE_DIR/dotfiles/Mise/.config/mise" $HOME/.local/bin/mise bootstrap --only dotfiles --force-dotfiles
+
+echo "=== 安装 Mise 工具 ==="
+$HOME/.local/bin/mise upgrade
 
 # 启用 fcitx5 systemd user service
 echo "=== 启用 fcitx5 ==="
 systemctl --user daemon-reload
 systemctl --user enable --now fcitx5.service
-
-# 安装 Mise 并按照其配置文件安装工具
-echo "=== 安装 Mise ==="
-curl https://mise.run | sh
-$HOME/.local/bin/mise upgrade
 
 # 从 Windows gh 转移登录信息到 WSL gh
 echo "=== 配置 GitHub CLI ==="

@@ -1,1 +1,14 @@
+auto_env   = true # 提前开启 2027.6.0  默认行为
+env_conf_d = true # 提前开启 2027.8.10 默认行为
+
+# 选环境规范做法: 新机器用 mise bootstrap -E <env> --save-env 自动写入 env = [...] 到 miserc.local.toml
+# 这里用环境变量检测代替, 省掉 local 文件, 代价是某些场景可能缺少环境变量, 要手动指定 env (显式 MISE_ENV 或 -E)
+{% if os() == "linux" %}
+  {% if env.KDE_FULL_SESSION is defined %} # 只在图形会话内存在, TTY/ssh/sudo/'env -i' 下检测不到
+    env = ["arch-kde"]
+  {% elif env.WSL_DISTRO_NAME is defined %}
+    env = ["wsl-arch"]
+  {% endif %}
+{% endif %}
+
 ignored_config_paths = ["~/reference-src"]

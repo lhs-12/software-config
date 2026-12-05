@@ -10,12 +10,10 @@
 ├── .temp/                 # 临时文件, 待办事项
 ├── Linux/                 # Linux 配置资料
 ├── Windows/               # Windows 配置资料
+│   └── scripts/           # Windows 脚本, 含 MSYS2 和 WSL 部署脚本
 ├── dotfiles/              # dotfiles 配置
-│   ├── setup-msys2.sh     # Windows(MSYS2) 部署脚本
-│   ├── setup-wsl-*.sh     # 各 WSL 发行版部署脚本
-│   ├── setup-dotfiles.sh  # 通用 Stow 部署脚本 (搭配 dotfiles-*.conf)
-│   ├── dotfiles-*.conf    # Stow 清单
 │   ├── [软件名]/          # 通用软件配置
+│   ├── Mise/.config/mise/ # Mise 配置, 包含工具配置和各环境 dotfiles 配置
 │   ├── MSYS2/             # Windows(MSYS2) 环境专用软件配置
 │   │   └── [软件名]/
 │   └── WSL-<发行版>/      # WSL 各发行版专用软件配置
@@ -24,16 +22,17 @@
 │   ├── README.md          # 容器环境规范
 ```
 
-# Dotfiles 管理
-
-使用 GNU Stow 进行 dotfiles 管理 (通用 Linux 环境).  
-MSYS2/WSL 等特殊环境使用专用脚本部署, 见对应的 `setup-*.sh`.
-
-查找配置: 先找平台专用目录, 没有再找通用目录.
-
 # 环境管理
 
-原则: 系统 CLI 工具用系统包管理器, 开发环境和特定工具用 Mise.
+使用 Mise Bootstrap 进行 dotfiles 管理.
+
+---
+
+MSYS2/WSL 等特殊环境有专门的部署脚本, 见对应的 `setup-*.sh`.
+
+---
+
+工具安装原则: 系统 CLI 工具用系统包管理器, 开发环境和特定工具用 Mise.
 
 Mise 安装全局工具适用范围:
 

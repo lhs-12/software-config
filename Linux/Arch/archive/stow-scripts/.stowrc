@@ -4,3 +4,4 @@
 --ignore='\.md$'
 --ignore='\.icls$'
 --ignore='cached_layouts'
+--ignore='settings-windows\.json'

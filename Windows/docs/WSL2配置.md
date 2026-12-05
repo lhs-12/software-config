@@ -193,7 +193,7 @@ wsl
 cd ~ && git clone --depth=1 https://github.com/lhs-12/software-config.git
 cd ~/software-config
 # 编辑脚本参数
-nvim dotfiles/setup-wsl-arch.sh
+nvim Windows/scripts/setup-wsl-arch.sh
 # 运行脚本
-bash dotfiles/setup-wsl-arch.sh
+bash Windows/scripts/setup-wsl-arch.sh
 ```

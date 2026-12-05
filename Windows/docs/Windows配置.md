@@ -68,10 +68,8 @@ winbtrfs(Btrfs 分区驱动, 用于读 Linux 双系统文件)
 
 1. 下载[RIME输入法](https://github.com/rime/weasel)
 2. git clone [雾凇拼音](https://github.com/iDvel/rime-ice) 到 RIME 用户目录
-3. 将配置文件放进 RIME 用户目录 (可通过脚本软链接过去)
+3. 将配置文件部署到 RIME 用户目录(setup-msys2.sh 脚本中使用 Mise dotfiles 自动完成)
 4. 执行 `disable-ctrl-space.reg`(禁用系统默认快捷键 Ctrl + Space)
-
-> `default.custom.yaml` 配置中包含了 AUR 包的特殊配置, 需要注释掉或放一个空 patch 文件(脚本已处理)
 
 # 改键
 
@@ -113,7 +111,7 @@ PowerShell(管理员身份) 执行自动部署脚本: `powershell -ExecutionPoli
 1. 下载 `MSYS2` 安装包执行安装
 2. 添加系统变量 Path(放末尾, 避免顶替 Windows 自带命令): `C:\msys64\ucrt64\bin\` 和 `C:\msys64\usr\bin`
 3. 统一 `HOME` 目录: 用 `pwsh` 执行 `edit C:\msys64\etc\nsswitch.conf`, 将 `db_home` 的值从 `cygwin desc` 改为 `windows`
-4. 使用 `MSYS2` 的 `UCRT64` 环境启动, 检查修改并执行脚本: `bash setup-msys2.sh`
+4. 使用 `MSYS2` 的 `UCRT64` 环境启动, 检查修改并执行脚本: `bash Windows/scripts/setup-msys2.sh`
 5. 脚本执行中会引导用 gh 登录 GitHub 获取凭证, 手工操作
 
 > `setup-msys2.sh` 脚本会自动添加 Mise 相关的用户变量 Path

@@ -1,0 +1,75 @@
+[settings]
+dotfiles.windows_symlinks = true # 使用符号链接, 需开启开发者模式
+dotfiles.root = "{{ config_source | canonicalize | dirname | dirname | dirname | dirname | dirname }}"
+
+[dotfile_groups.Pictures]
+exclude = ["/*"]
+[dotfile_groups.Pictures.entries]
+"~/Pictures/Camera Roll" = { source = "Pictures/Wallpapers", mode = "copy" }
+
+# 注意: rime-ice 要在部署 dotfiles 前先 clone 到 ~/AppData/Roaming/Rime
+[dotfile_groups.Rime-Ice.entries]
+"~/AppData/Roaming/Rime" = { source = ".local/share/fcitx5/rime", mode = "symlink-each" }
+# rime-ice AUR 补丁
+"~/AppData/Roaming/Rime/rime_ice_suggestion.yaml" = { content = "patch:\n" }
+"~/AppData/Roaming/Rime/.git/info/exclude/rime-patch" = { line = "rime_ice_suggestion.yaml" }
+
+[dotfile_groups.WezTerm.entries]
+"~/.wezterm.lua" = { mode = "symlink" }
+
+[dotfile_groups.MSYS2-Bash]
+root = "MSYS2/Bash"
+[dotfile_groups.MSYS2-Bash.entries]
+"~/.profile" = { mode = "symlink" }
+"~/.bash_profile" = { mode = "symlink" }
+"~/.bashrc" = { mode = "symlink" }
+
+[dotfile_groups.MSYS2-Fish]
+root = "MSYS2/Fish"
+[dotfile_groups.MSYS2-Fish.entries]
+"~/.config/fish" = { mode = "symlink" }
+
+[dotfile_groups.PowerShell5]
+root = "MSYS2/PowerShell5"
+[dotfile_groups.PowerShell5.entries]
+"~/Documents/WindowsPowerShell" = { source = "WindowsPowerShell", mode = "symlink" }
+
+[dotfile_groups.PWSH]
+root = "MSYS2/PWSH"
+[dotfile_groups.PWSH.entries]
+"~/Documents/PowerShell" = { source = "PowerShell", mode = "symlink" }
+
+[dotfile_groups.OhMyPosh.entries]
+"~/.om-posh.json" = { mode = "symlink" }
+
+[dotfile_groups.FastFetch.entries]
+"~/.config/fastfetch" = { mode = "symlink" }
+
+[dotfile_groups.Yazi.entries]
+"~/AppData/Roaming/yazi/config" = { source = ".config/yazi", mode = "symlink" }
+
+[dotfile_groups.LazyVim.entries]
+"~/AppData/Local/nvim" = { source = ".config/nvim", mode = "symlink" }
+
+[dotfile_groups.VSCode]
+root = "VSCode/.config"
+[dotfile_groups.VSCode.entries]
+"~/AppData/Roaming/Code/User/settings.json/windows" = { source = "Code/User/settings-windows.json", merge = true, format = "jsonc" }
+"~/AppData/Roaming/Code/User/settings.json/shared" = { source = "Code/User/settings.json", merge = true, format = "jsonc" }
+"~/AppData/Roaming/Code/User/keybindings.json" = { source = "Code/User/keybindings.json", mode = "symlink" }
+"~/.crossnote" = { source = "crossnote", mode = "symlink" }
+
+[dotfile_groups.Jetbrains]
+exclude = ["/*"]
+[dotfile_groups.Jetbrains.entries]
+"~/.ideavimrc" = { mode = "symlink" }
+
+[dotfile_groups.Mise.entries]
+"~/.config/mise" = { mode = "symlink" }
+"~/.config/aube" = { mode = "symlink" }
+
+[dotfile_groups.Ruff.entries]
+"~/AppData/Roaming/ruff" = { source = ".config/ruff", mode = "symlink" }
+
+[dotfile_groups.Herdr.entries]
+"~/AppData/Roaming/herdr/config.toml" = { source = ".config/herdr/config.toml", mode = "symlink" }
