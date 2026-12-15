@@ -14,6 +14,9 @@ zoxide init fish | source
 # Trash
 command -q trash; and abbr rm 'trash -v'
 
+# Pitchfork
+abbr pf 'pitchfork'
+
 # Yazi
 abbr yz yazi
 function yy --description "Yazi with cd"

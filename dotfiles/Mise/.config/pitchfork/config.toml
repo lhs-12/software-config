@@ -1,0 +1,22 @@
+[settings.supervisor]
+auto_start = false # 配置 systemd 启动后, 设置为 false 防止非托管 pitchfork supervisor
+
+[daemons.magpie]
+run = "magpie serve"
+mise = true
+boot_start = true
+retry = true
+ready_http = "http://localhost:3425/" # 网关根路径免 key, 200 即就绪
+stop_signal = "SIGINT"
+# watch: 检测 magpie 升级导致的软链重定向, 自动重启(目录内其他文件变动不触发)
+watch = ["~/.local/share/mise/installs/http-magpie/latest"]
+[daemons.magpie.hooks]
+on_ready = "magpie update auto off" # 关闭 magpie 自更新
+[daemons.magpie.env]
+DO_NOT_TRACK = "1" # 关闭 magpie 遥测
+
+[daemons.pi-web]
+run = "pi-web" # 可加 --no-open 参数: 不自动打开
+port = 30141
+mise = true
+ready_cmd = { run = "pi-web status | awk '{print $1}' | grep -qE \":$PORT$\"", timeout = "5s" }

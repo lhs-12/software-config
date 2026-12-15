@@ -89,9 +89,16 @@ exclude = ["/*"]
 [dotfile_groups.Zed.entries]
 "~/.config/zed" = { mode = "symlink" }
 
+[dotfile_groups.Mise]
+exclude = ["/*"]
 [dotfile_groups.Mise.entries]
 "~/.config/mise" = { mode = "symlink" }
 "~/.config/aube" = { mode = "symlink" }
+
+[dotfile_groups.Pitchfork]
+root = "Mise/.config/pitchfork"
+target = "~/.config/pitchfork"
+mode = "symlink"
 
 [dotfile_groups.Ruff.entries]
 "~/.config/ruff" = { mode = "symlink" }

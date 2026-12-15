@@ -57,6 +57,9 @@ abbr cat 'bat -pp'
 # Zoxide (smarter cd)
 zoxide init fish | source
 
+# Pitchfork
+abbr pf 'pitchfork'
+
 # Yazi
 abbr yz yazi
 function yy --description "Yazi with cd"

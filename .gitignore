@@ -15,3 +15,6 @@ cached_layouts
 
 # Mise local secrets (machine-local, never committed)
 **/.config/mise/*.local.toml
+
+# Pitchfork namespace registry (machine-local runtime state)
+**/.config/pitchfork/registry.toml
