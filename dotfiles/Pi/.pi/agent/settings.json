@@ -1,10 +1,12 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
   "lastChangelogVersion": "1.10.0",
+  "enableInstallTelemetry": false,
   "theme": "dark",
   "fullscreenScrollbar": "always",
   "fullscreenCopyOnSelect": false,
-  "defaultProvider": "deepseek",
-  "defaultModel": "deepseek-flash",
+  "defaultTools": ["+codemode"],
+  "defaultProvider": "magpie",
+  "defaultModel": "deepseek/deepseek-flash",
   "defaultThinkingLevel": "high"
 }
