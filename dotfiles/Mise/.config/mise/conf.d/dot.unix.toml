@@ -106,6 +106,9 @@ mode = "symlink"
 [dotfile_groups.Herdr.entries]
 "~/.config/herdr/config.toml" = { mode = "symlink" }
 
+[dotfile_groups.Pi]
+exclude = ["/*"]
 [dotfile_groups.Pi.entries]
-"~/.pi/agent/settings.json"    = { mode = "symlink" }
+"~/.pi/agent/settings.json/shared" = { source = ".pi/agent/settings-shared.json", merge = true }
+"~/.pi/agent/settings.json/unix"   = { source = ".pi/agent/settings-unix.json"  , merge = true }
 "~/.pi/agent/keybindings.json" = { mode = "symlink" }

@@ -1,0 +1,7 @@
+{
+  "$schema": "https://pi.dev/schemas/settings.schema.json",
+  "enableInstallTelemetry": false,
+  "theme": "dark",
+  "fullscreenScrollbar": "always",
+  "fullscreenCopyOnSelect": false
+}

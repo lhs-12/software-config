@@ -73,3 +73,10 @@ exclude = ["/*"]
 
 [dotfile_groups.Herdr.entries]
 "~/AppData/Roaming/herdr/config.toml" = { source = ".config/herdr/config.toml", mode = "symlink" }
+
+[dotfile_groups.Pi]
+exclude = ["/*"]
+[dotfile_groups.Pi.entries]
+"~/.pi/agent/settings.json/shared"  = { source = ".pi/agent/settings-shared.json"  , merge = true, format = "jsonc" }
+"~/.pi/agent/settings.json/windows" = { source = ".pi/agent/settings-windows.jsonc", merge = true, format = "jsonc" }
+"~/.pi/agent/keybindings.json" = { mode = "symlink" }
