@@ -6,8 +6,6 @@ env_conf_d = true # 提前开启 2027.8.10 默认行为
 {% if os() == "linux" %}
   {% if env.KDE_FULL_SESSION is defined %} # 只在图形会话内存在, TTY/ssh/sudo/'env -i' 下检测不到
     env = ["arch-kde"]
-  {% elif env.WSL_DISTRO_NAME is defined %}
-    env = ["wsl-arch"]
   {% endif %}
 {% endif %}
 
