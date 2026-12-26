@@ -1,4 +1,6 @@
 #!/usr/bin/bash
+# TODO: 过时废弃待处理
+#
 # 全局安装 Agent Skills
 # 用法: bash setup-agent-skills.sh
 # 依赖: vercel-labs/skills CLI

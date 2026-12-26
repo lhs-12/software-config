@@ -100,6 +100,7 @@ PowerShell(管理员身份) 执行自动部署脚本: `powershell -ExecutionPoli
 | MobaXterm         | 远程管理           |
 | VSCode            | 编辑器             |
 | JetBrains Toolbox | JetBrains 管理工具 |
+| Magpie            | AI 网关            |
 | DBX               | 数据库管理         |
 | ApiFox            | 网络访问           |
 | Fiddler           | 抓包工具           |
