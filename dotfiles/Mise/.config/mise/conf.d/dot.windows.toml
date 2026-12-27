@@ -10,7 +10,7 @@ exclude = ["/*"]
 # 注意: rime-ice 要在部署 dotfiles 前先 clone 到 ~/AppData/Roaming/Rime
 [dotfile_groups.Rime-Ice.entries]
 "~/AppData/Roaming/Rime" = { source = ".local/share/fcitx5/rime", mode = "symlink-each" }
-# rime-ice AUR 补丁
+# 适配 rime-ice AUR 配置
 "~/AppData/Roaming/Rime/rime_ice_suggestion.yaml" = { content = "patch:\n" }
 "~/AppData/Roaming/Rime/.git/info/exclude/rime-patch" = { line = "rime_ice_suggestion.yaml" }
 
