@@ -6,13 +6,14 @@
 # 【功能说明】
 # - 删除孤儿包与无主 debug 符号包
 # - 清空全部 pacman 包缓存 (下次操作前需 pacman -Sy)
-# - 清空全部 AUR 缓存 (克隆目录与助手缓存)
 # - 清理包缓存残留 (download-*, *.part)
+# - 清空全部 AUR 缓存 (克隆目录与助手缓存)
 # - systemd journal 轮转并收缩 (保留 2 周, 上限 300M)
 # - 清理崩溃转储 (coredump)
 # - 清空回收站 (含外置磁盘) 与全部缩略图
-# - 移除未使用 Flatpak runtime 及已卸载应用残留
-# - 开发工具缓存清理 (mise, uv, ...)
+# - 移除未使用 Flatpak runtime 和已卸载应用的数据
+# - 已安装 Flatpak 应用只清名字确定的缓存目录 (运行中的跳过)
+# - 开发工具缓存清理 (mise, uv, npx, ...)
 # - snapper 快照按 number 策略清理 (仅 btrfs + snapper 环境)
 #
 # 【手动清理命令(需要时手动执行)】
@@ -69,7 +70,7 @@ MSG_DESC_4        | - Remove residual download-* dirs and *.part files          
 MSG_DESC_5        | - Rotate & vacuum systemd journal (keep 2 weeks, max 300M)          | - systemd journal 轮转并收缩 (保留 2 周, 上限 300M)
 MSG_DESC_6        | - Remove crash dumps (coredump)                                     | - 清理崩溃转储 (coredump)
 MSG_DESC_7        | - Empty Trash (incl. external drives) and all thumbnails            | - 清空回收站 (含外置磁盘) 与全部缩略图
-MSG_DESC_8        | - Remove unused Flatpak runtimes & uninstalled app leftovers        | - 移除未使用 Flatpak runtime 及已卸载应用残留
+MSG_DESC_8        | - Flatpak: unused runtimes, uninstalled app data, known cache dirs  | - 移除未使用 Flatpak runtime 和已卸载应用数据; 已安装应用只清名字确定的缓存目录
 MSG_DESC_9        | - Prune dev cache                                                   | - 清理开发工具缓存
 MSG_DESC_10       | - Snapper snapshot cleanup (number policy only)                     | - snapper 快照清理 (仅 number 策略)
 MSG_ASK_CONFIRM   | Continue with cleanup? [y/N]                                        | 是否继续执行清理？[y/N]
@@ -77,44 +78,54 @@ MSG_ABORT         | Cleanup cancelled by user.                                  
 MSG_DONE          | System cleanup completed!                                           | 系统清理完成！
 
 MSG_NO_PM         | No supported package manager (paru/yay/pacman).                     | 未找到受支持的包管理器 (paru/yay/pacman)
+MSG_PACMAN_BUSY   | pacman is running, try again later.                                 | pacman 正在运行, 稍后再试.
 MSG_HELPER_USE    | Using package manager: %s                                           | 使用包管理器：%s
 
 MSG_STEP_ORPHAN        | Checking for orphaned packages...                    | 正在检查孤儿软件包...
 MSG_ORPHAN_FOUND       | Orphaned packages detected:                          | 发现孤儿软件包：
 MSG_ORPHAN_DEBUG_FOUND | Orphaned debug packages detected:                    | 发现无主 debug 符号包：
 MSG_ORPHAN_CLEAN       | Orphaned packages removed.                           | 已删除孤儿软件包。
+MSG_ORPHAN_FAIL        | Orphans not removed (failed or cancelled).           | 孤儿软件包未删除 (失败或已取消).
 MSG_ORPHAN_NONE        | No orphaned packages found.                          | 未发现孤儿软件包。
 
 MSG_STEP_CACHE    | Clearing ALL pacman package cache...                 | 正在清空全部 pacman 包缓存...
 MSG_CACHE_DONE    | Pacman package cache cleared.                        | pacman 包缓存已清空。
+MSG_CACHE_FAIL    | Failed to clear pacman cache.                        | pacman 包缓存清理失败.
 
 MSG_STEP_AUR      | Clearing ALL AUR caches...                           | 正在清空全部 AUR 缓存...
 MSG_AUR_DONE      | AUR caches cleared.                                  | AUR 缓存已清空。
-
-MSG_STEP_BROKEN   | Cleaning residual download directories...            | 正在清理残留下载目录...
-MSG_BROKEN_DONE   | Residual directories removed.                        | 残留目录已清理。
+MSG_AUR_FAIL      | Failed to clear AUR caches.                          | AUR 缓存清理失败.
 
 MSG_STEP_LOG      | Vacuuming systemd journal logs...                    | 正在清理 systemd 日志...
 MSG_LOG_DONE      | Systemd journal logs cleaned.                        | 系统日志已清理。
+MSG_LOG_FAIL      | Failed to vacuum journal.                            | 系统日志清理失败.
 
 MSG_STEP_CORE     | Removing crash dumps...                              | 正在清理崩溃转储...
 MSG_CORE_DONE     | Crash dumps removed.                                 | 崩溃转储已清理。
+MSG_CORE_FAIL     | Failed to remove crash dumps.                        | 崩溃转储清理失败.
 
 MSG_STEP_TRASH    | Emptying Trash (incl. external drives)...            | 正在清空回收站 (含外置磁盘)...
 MSG_TRASH_DONE    | Trash emptied.                                       | 回收站已清空。
+MSG_TRASH_FAIL    | Failed to empty Trash.                               | 回收站清理失败.
 MSG_STEP_THUMB    | Clearing all thumbnails...                           | 正在清空全部缩略图...
 MSG_THUMB_DONE    | Thumbnails cleared.                                  | 缩略图已清空。
+MSG_THUMB_FAIL    | Failed to clear thumbnails.                          | 缩略图清理失败.
 
 MSG_STEP_FLATPAK      | Removing unused Flatpak runtimes...              | 正在移除未使用的 Flatpak runtime...
 MSG_FLATPAK_DONE      | Unused Flatpak runtimes removed.                 | 未使用的 Flatpak runtime 已删除。
+MSG_FLATPAK_FAIL      | Failed to remove unused runtimes.                | 未使用的 Flatpak runtime 清理失败.
 MSG_STEP_FLATPAK_LEFT | Cleaning Flatpak app leftovers...                | 正在清理 Flatpak 应用残留...
 MSG_FLATPAK_LEFT_DONE | Flatpak app leftovers cleaned.                   | Flatpak 应用残留已清理。
+MSG_FLATPAK_LEFT_FAIL | Failed to clean Flatpak app data.                | Flatpak 应用数据清理失败.
 
 MSG_STEP_DEV      | Cleaning developer tool caches...                    | 正在清理开发工具缓存...
 MSG_DEV_DONE      | Developer tool caches cleaned.                       | 开发工具缓存已清理。
+MSG_DEV_FAIL      | Some dev tool caches not cleaned.                    | 部分开发工具缓存清理失败.
 
 MSG_STEP_SNAP     | Cleaning snapper snapshots (number policy)...        | 正在清理 snapper 快照 (number 策略)...
 MSG_SNAP_DONE     | Snapper snapshots cleaned.                           | snapper 快照已清理。
+MSG_SNAP_FAIL     | Failed to clean snapper snapshots.                   | snapper 快照清理失败.
+MSG_SNAP_NOTE     | Files held by snapshots free space after cleanup.    | 刚删的文件若被快照引用, 空间要等快照清理后才释放.
 '
 while IFS='|' read -r v e c; do
   v="${v#"${v%%[![:space:]]*}"}"; v="${v%"${v##*[![:space:]]}"}"
@@ -138,11 +149,17 @@ _success() { printf "%s%-12s%s %s\n" "${GREEN}"  "${TAG_SUCCESS}" "${NC}" "$1"; 
 _warn()    { printf "%s%-12s%s %s\n" "${YELLOW}" "${TAG_WARN}"    "${NC}" "$1"; }
 _error()   { printf "%s%-12s%s %s\n" "${RED}"    "${TAG_ERROR}"   "${NC}" "$1"; exit 1; }
 
-# 打印并执行命令 (命令不存在则跳过; 失败只输出 stderr, 不中断脚本)
+# 丢弃 stdout 保留 stderr, 返回命令的真实退出码
+run_quiet() { "$@" >/dev/null; }
+
+# 给交互命令喂 y, 用法: cmd < <(feed_yes); 子进程里关掉 ERR 陷阱, 否则 yes 被关管道(SIGPIPE)时误报
+feed_yes() { trap - ERR; yes; }
+
+# 打印并执行命令 (命令不存在则跳过; 失败返回非零, 由调用方处理)
 print_and_execute() {
     command -v "$1" >/dev/null 2>&1 || return 0
     printf "%s  $ %s%s\n" "$DIM" "$*" "$NC"
-    "$@" >/dev/null || true
+    run_quiet "$@"
 }
 
 # ------------------------------
@@ -170,6 +187,8 @@ esac
 
 # Sudo
 sudo -v
+# pacman 的事务锁, 存在说明另一个 pacman 正在运行, 此时动缓存会出事
+[[ -e /var/lib/pacman/db.lck ]] && _error "$MSG_PACMAN_BUSY"
 
 # ------------------------------
 # 6. Package Manager
@@ -235,16 +254,27 @@ fi
 # 合并去重后一次性删除
 mapfile -t ORPHAN_ARR < <(printf '%s\n' "$ORPHANS" "$ORPHAN_DEBUGS" | sed '/^$/d' | sort -u)
 if [ "${#ORPHAN_ARR[@]}" -gt 0 ]; then
-    sudo pacman -Rns --noconfirm "${ORPHAN_ARR[@]}" >/dev/null
-    _success "$MSG_ORPHAN_CLEAN"
+    # 不加 --noconfirm: 由 pacman 列出实际会移除的包 (含连带卸载的依赖) 并询问
+    if sudo pacman -Rns "${ORPHAN_ARR[@]}"; then
+        _success "$MSG_ORPHAN_CLEAN"
+    else
+        _warn "$MSG_ORPHAN_FAIL"
+    fi
 else
     _success "$MSG_ORPHAN_NONE"
 fi
 
-# [Step 2] Pacman Cache
+# [Step 2] Pacman Cache (残留的 download-* 要先删, pacman -Scc 遇到它们会失败)
 _info "$MSG_STEP_CACHE"
-yes | sudo pacman -Scc >/dev/null 2>&1 || true
-_success "$MSG_CACHE_DONE"
+cache_fail=0
+for d in "${PAC_CACHE_DIRS[@]}"; do
+    if [ -d "$d" ]; then
+        run_quiet sudo find "$d" -maxdepth 1 \( -type d -name "download-*" -o -type f -name "*.part" \) -exec rm -rf {} + || cache_fail=1
+    fi
+done
+# -Scc 的"删除全部文件"默认为否, --noconfirm 会直接跳过, 所以要喂 y
+run_quiet sudo pacman -Scc < <(feed_yes) || cache_fail=1
+if [ "$cache_fail" -eq 0 ]; then _success "$MSG_CACHE_DONE"; else _warn "$MSG_CACHE_FAIL"; fi
 
 # [Step 3] AUR Cache
 _info "$MSG_STEP_AUR"
@@ -252,38 +282,35 @@ _info "$MSG_STEP_AUR"
 AUR_CLONE_DIRS=()
 if command -v paru >/dev/null 2>&1; then AUR_CLONE_DIRS+=("$(paru_clone_dir)"); fi
 if command -v yay  >/dev/null 2>&1; then AUR_CLONE_DIRS+=("$(yay_build_dir)"); fi
+aur_fail=0
 for d in "${AUR_CLONE_DIRS[@]}"; do
     if [ -d "$d" ]; then
-        find "$d" -mindepth 1 -xdev -delete 2>/dev/null || true
+        run_quiet find "$d" -mindepth 1 -xdev -delete || aur_fail=1
     fi
 done
-command -v paru >/dev/null 2>&1 && yes | paru -Scc --aur >/dev/null 2>&1 || true
-command -v yay  >/dev/null 2>&1 && yes | yay  -Scc --aur >/dev/null 2>&1 || true
-_success "$MSG_AUR_DONE"
+command -v paru >/dev/null 2>&1 && { run_quiet paru -Scc --aur < <(feed_yes) || aur_fail=1; }
+command -v yay  >/dev/null 2>&1 && { run_quiet yay  -Scc --aur < <(feed_yes) || aur_fail=1; }
+if [ "$aur_fail" -eq 0 ]; then _success "$MSG_AUR_DONE"; else _warn "$MSG_AUR_FAIL"; fi
 
-# [Step 4] Broken Downloads
-_info "$MSG_STEP_BROKEN"
-for d in "${PAC_CACHE_DIRS[@]}"; do
-    if [ -d "$d" ]; then
-        sudo find "$d" -maxdepth 1 \( -type d -name "download-*" -o -type f -name "*.part" \) -exec rm -rf {} + 2>/dev/null || true
-    fi
-done
-_success "$MSG_BROKEN_DONE"
-
-# [Step 5] Journal
+# [Step 4] Journal
 _info "$MSG_STEP_LOG"
-sudo journalctl --rotate >/dev/null 2>&1 || true
-sudo journalctl --vacuum-time=2weeks --vacuum-size=300M >/dev/null 2>&1 || true
-_success "$MSG_LOG_DONE"
-
-# [Step 6] Coredump
-if [ -d /var/lib/systemd/coredump ]; then
-    _info "$MSG_STEP_CORE"
-    sudo find /var/lib/systemd/coredump -maxdepth 1 -type f -name 'core.*' -delete 2>/dev/null || true
-    _success "$MSG_CORE_DONE"
+if run_quiet sudo journalctl --rotate && run_quiet sudo journalctl --vacuum-time=2weeks --vacuum-size=300M; then
+    _success "$MSG_LOG_DONE"
+else
+    _warn "$MSG_LOG_FAIL"
 fi
 
-# [Step 7] Trash & Thumbnails
+# [Step 5] Coredump
+if [ -d /var/lib/systemd/coredump ]; then
+    _info "$MSG_STEP_CORE"
+    if run_quiet sudo find /var/lib/systemd/coredump -maxdepth 1 -type f -name 'core.*' -delete; then
+        _success "$MSG_CORE_DONE"
+    else
+        _warn "$MSG_CORE_FAIL"
+    fi
+fi
+
+# [Step 6] Trash & Thumbnails
 _info "$MSG_STEP_TRASH"
 TRASH_DIRS=("$XDG_DATA_HOME/Trash")
 while IFS= read -r mount; do
@@ -295,66 +322,90 @@ while IFS= read -r mount; do
         TRASH_DIRS+=("$mount/.Trash-$UID")
     fi
 done < <(findmnt -rn -o TARGET 2>/dev/null || true)
+trash_fail=0
 for t in "${TRASH_DIRS[@]}"; do
     if [ -d "$t" ]; then
-        find "$t" -mindepth 1 -xdev -delete 2>/dev/null || true
+        run_quiet find "$t" -mindepth 1 -xdev -delete || trash_fail=1
     fi
 done
-_success "$MSG_TRASH_DONE"
+if [ "$trash_fail" -eq 0 ]; then _success "$MSG_TRASH_DONE"; else _warn "$MSG_TRASH_FAIL"; fi
 
 _info "$MSG_STEP_THUMB"
+thumb_fail=0
 if [ -d "$XDG_CACHE_HOME/thumbnails" ]; then
-    find "$XDG_CACHE_HOME/thumbnails" -mindepth 1 -xdev -delete 2>/dev/null || true
+    run_quiet find "$XDG_CACHE_HOME/thumbnails" -mindepth 1 -xdev -delete || thumb_fail=1
 fi
-_success "$MSG_THUMB_DONE"
+if [ "$thumb_fail" -eq 0 ]; then _success "$MSG_THUMB_DONE"; else _warn "$MSG_THUMB_FAIL"; fi
 
-# [Step 8] Flatpak: 未使用 runtime + 已卸载应用残留
+# [Step 7] Flatpak: 未使用 runtime, 已卸载应用数据, 已安装应用的缓存目录
 if command -v flatpak >/dev/null 2>&1; then
     _info "$MSG_STEP_FLATPAK"
-    flatpak uninstall --unused -y >/dev/null 2>&1 || true
-    _success "$MSG_FLATPAK_DONE"
+    if run_quiet flatpak uninstall --unused -y; then _success "$MSG_FLATPAK_DONE"; else _warn "$MSG_FLATPAK_FAIL"; fi
 
-    # 已卸载应用: 删除 ~/.var/app 数据目录; 已安装应用: 只清 cache
+    # 已卸载应用: 删除 ~/.var/app 数据目录
+    # 已安装应用: 只删 cache/ config/ 下名字确定的缓存目录 (有的应用把登录状态也放在 cache/ 里), 运行中的跳过
     if [ -d "$HOME/.var/app" ]; then
         if INSTALLED_APPS=$(flatpak list --app --columns=application 2>/dev/null); then
             _info "$MSG_STEP_FLATPAK_LEFT"
+            RUNNING_APPS=$(flatpak ps --columns=application 2>/dev/null || true)
+            # 前几个是 Chromium/Electron 系的缓存目录名, cache2 是 Firefox 的
+            CACHE_NAMES=(\( -name Cache -o -name 'Code Cache' -o -name GPUCache -o -name DawnCache -o -name DawnGraphiteCache -o -name DawnWebGPUCache -o -name CachedData -o -name cache2 \))
+            flatpak_fail=0
             for d in "$HOME/.var/app"/*/; do
                 [ -d "$d" ] || continue
                 app_id=$(basename "$d")
-                if grep -qxF "$app_id" <<<"$INSTALLED_APPS"; then
-                    if [ -d "$d/cache" ]; then
-                        find "$d/cache" -mindepth 1 -xdev -delete 2>/dev/null || true
-                    fi
-                else
-                    rm -rf -- "${d%/}"
+                if ! grep -qxF "$app_id" <<<"$INSTALLED_APPS"; then
+                    rm -rf -- "${d%/}" || flatpak_fail=1
+                    continue
                 fi
+                grep -qxF "$app_id" <<<"$RUNNING_APPS" && continue
+                app_cache_dirs=()
+                for sub in cache config; do
+                    [ -d "$d/$sub" ] && app_cache_dirs+=("$d/$sub")
+                done
+                [ "${#app_cache_dirs[@]}" -gt 0 ] || continue
+                run_quiet find "${app_cache_dirs[@]}" -mindepth 1 -maxdepth 4 -type d "${CACHE_NAMES[@]}" -exec rm -rf {} + || flatpak_fail=1
             done
-            _success "$MSG_FLATPAK_LEFT_DONE"
+            if [ "$flatpak_fail" -eq 0 ]; then _success "$MSG_FLATPAK_LEFT_DONE"; else _warn "$MSG_FLATPAK_LEFT_FAIL"; fi
         fi
     fi
 fi
 
-# [Step 9] Dev Cache
+# [Step 8] Dev Cache
 _info "$MSG_STEP_DEV"
-print_and_execute mise prune
-print_and_execute mise cache clear
-print_and_execute aube store prune
-print_and_execute aube cache prune
-print_and_execute npm cache clean --force
-print_and_execute uv cache prune
-_success "$MSG_DEV_DONE"
+dev_fail=0
+# npx 临时安装的包; 有的程序 (如 MCP 服务器) 一直从这里运行, 运行中不动
+if command -v npm >/dev/null 2>&1; then
+    npx_dir="$(npm config get cache 2>/dev/null)/_npx"
+    if [ -d "$npx_dir" ] && ! pgrep -f '/_npx/' >/dev/null; then
+        print_and_execute find "$npx_dir" -mindepth 1 -xdev -delete || dev_fail=1
+    fi
+fi
+print_and_execute mise prune || dev_fail=1
+print_and_execute mise cache clear || dev_fail=1
+print_and_execute aube store prune || dev_fail=1
+print_and_execute aube cache prune || dev_fail=1
+print_and_execute npm cache clean --force || dev_fail=1
+print_and_execute uv cache prune || dev_fail=1
+if [ "$dev_fail" -eq 0 ]; then _success "$MSG_DEV_DONE"; else _warn "$MSG_DEV_FAIL"; fi
 
-# [Step 10] Snapper: number 清理策略
+# [Step 9] Snapper: number 清理策略
 if command -v btrfs >/dev/null 2>&1 \
     && command -v snapper >/dev/null 2>&1 \
     && findmnt -f -n -o FSTYPE / 2>/dev/null | grep -q btrfs; then
     _info "$MSG_STEP_SNAP"
+    snap_fail=0
     while IFS= read -r conf; do
         [ -z "$conf" ] && continue
-        sudo snapper -c "$conf" cleanup number >/dev/null 2>&1 || true
-    done < <(sudo LC_ALL=C snapper list-configs 2>/dev/null | awk -F'|' 'NR>2 {print $1}' | tr -d ' ' || true)
-    _success "$MSG_SNAP_DONE"
+        run_quiet sudo snapper -c "$conf" cleanup number || snap_fail=1
+    done < <(sudo snapper list-configs 2>/dev/null | awk 'NR>2 && NF {print $1}' || true)
+    if [ "$snap_fail" -eq 0 ]; then _success "$MSG_SNAP_DONE"; else _warn "$MSG_SNAP_FAIL"; fi
 fi
 
 printf "\n"
 _success "$MSG_DONE"
+
+# 快照引用着刚删的文件时, 空间要到快照清理后才释放, 先说一句免得以为没清干净
+if command -v snapper >/dev/null 2>&1 && findmnt -f -n -o FSTYPE / 2>/dev/null | grep -q btrfs; then
+    printf "%s  %s%s\n" "$DIM" "$MSG_SNAP_NOTE" "$NC"
+fi

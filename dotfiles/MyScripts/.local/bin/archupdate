@@ -91,7 +91,7 @@ MSG_NO_SNAPCFG   | No snapper configs, skip                 | 未找到 snapper 
 MSG_SNAP_CREATED | pre-archupdate-%s created                | pre-archupdate-%s 已创建
 MSG_STEP_2       | [2/7] Sync DB & keyrings...              | [2/7] 同步数据库并更新密钥环...
 MSG_KEYRING_OK   | DB & keyrings synced.                    | 数据库与密钥环已同步。
-MSG_KEYRING_WARN | Keyring issues detected, continue...     | 密钥环更新遇到问题, 继续尝试系统更新...
+MSG_KEYRING_FAIL | DB sync or keyring update failed. Nothing upgraded. | 同步数据库或更新密钥环失败. 没有升级任何软件包.
 MSG_STEP_3       | [3/7] Upgrading official repos...        | [3/7] 正在升级官方仓库软件包...
 MSG_REPO_OK      | Repo packages upgraded.                  | 官方仓库软件包已升级。
 MSG_STEP_4       | [4/7] Upgrading AUR...                   | [4/7] 正在升级 AUR 软件包...
@@ -190,11 +190,8 @@ perform_update() {
     _info "$MSG_STEP_2"
     KEYRING_TARGETS="archlinux-keyring"
     grep -q "^\[archlinuxcn\]" /etc/pacman.conf && KEYRING_TARGETS+=" archlinuxcn-keyring"
-    if sudo pacman -Sy --needed --noconfirm ${KEYRING_TARGETS}; then
-        _success "$MSG_KEYRING_OK"
-    else
-        _warn "$MSG_KEYRING_WARN"
-    fi
+    sudo pacman -Sy --needed --noconfirm ${KEYRING_TARGETS} || _error "$MSG_KEYRING_FAIL"
+    _success "$MSG_KEYRING_OK"
 
     # Step 3: Upgrade official repos (failure means a partial upgrade: fatal)
     _info "$MSG_STEP_3"
