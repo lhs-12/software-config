@@ -163,6 +163,7 @@ groups <username>              # 查看用户所属的组
 3. **依赖 Arch Wiki**  
    遇到问题, 首先查阅 Arch Wiki, 它是终极宝典
 4. **谨慎使用 AUR**  
-   安装 AUR 包前, 请检查 `PKGBUILD` 脚本以确保安全
+   安装 AUR 包前, 请检查 `PKGBUILD` 脚本以确保安全.  
+   可先到 [VAUR](https://vaur.butterfly.so/packages) 搜包名, 参考安全评分(1~10, 越低越安全)和审查发现
 5. **理解命令含义**  
    在执行任何命令(尤其是 `rm -rf`)前, 请确认你完全理解其作用
