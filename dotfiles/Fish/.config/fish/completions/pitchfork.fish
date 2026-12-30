@@ -1,1 +1,0 @@
-pitchfork completion fish | source
