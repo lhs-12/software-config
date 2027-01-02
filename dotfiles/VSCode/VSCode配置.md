@@ -41,6 +41,7 @@ code \
 # Python
 --install-extension ms-python.python \                                # Python                              Python支持
 --install-extension charliermarsh.ruff \                              # Ruff                                代码格式
+--install-extension astral-sh.ty \                                    # ty                                  类型检查/Language Server
 --install-extension njpwerner.autodocstring \                         # autoDocstring                       文档格式
 --install-extension kevinrose.vsc-python-indent \                     # Python Indent                       自动缩进
 
